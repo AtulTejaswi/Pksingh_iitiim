@@ -4,8 +4,11 @@ import type { Metadata } from 'next';
 import PublicPageShell from '@/components/common/PublicPageShell';
 
 export const metadata: Metadata = {
-  title: "Mentor's Journey",
+  title: "Mentor's Journey — IIT-JEE AIR 1386, IIM Calcutta & Global Consulting",
   description: 'The professional journey of PK Singh — IIT-JEE, IIM Calcutta, global consulting, and mentorship.',
+  alternates: {
+    canonical: '/mentor-journey',
+  },
 };
 
 export default function MentorJourneyPage() {
@@ -24,7 +27,7 @@ export default function MentorJourneyPage() {
 
         <div className="rounded-2xl border border-slate-200 bg-white p-8 mb-8 space-y-4 text-slate-600 text-sm leading-relaxed shadow-sm">
           <p>
-            With over 30 years of combined experience across industry and academia, he has built a distinguished career
+            With over 23 years of combined experience across industry and academia, he has built a distinguished career
             spanning engineering, strategy, operations, business development, marketing, consulting, and education.
           </p>
           <p>

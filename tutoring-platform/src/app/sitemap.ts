@@ -21,6 +21,7 @@ const routes = [
   "courses",
   "pricing",
   "blog",
+  "free-videos",
 ];
 
 // Blog slugs — keep in sync with src/app/blog/[slug]/page.tsx

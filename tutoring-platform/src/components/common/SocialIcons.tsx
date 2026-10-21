@@ -9,8 +9,8 @@ export default function SocialIcons({ className = '' }: { className?: string }) 
     { href: SOCIAL_LINKS.youtube, icon: FaYoutube, label: 'Visit our YouTube channel' },
     { href: SOCIAL_LINKS.instagram, icon: FaInstagram, label: 'Visit our Instagram page' },
     // Gmail compose is the primary href (works in every browser).
-    // mailto:pksirpcmclasses@gmail.com is the fallback for clients with a mail app configured.
-    { href: GMAIL_CONFIG.composeUrl, icon: FaEnvelope, label: 'Email us for queries' },
+    // mailto:support@pksingh.com is the fallback for clients with a mail app configured.
+    { href: GMAIL_CONFIG.composeUrl, icon: FaEnvelope, label: 'Email us at support@pksingh.com' },
   ].filter((link) => link.href && link.href.length > 0);
 
   return (
@@ -21,7 +21,7 @@ export default function SocialIcons({ className = '' }: { className?: string }) 
           href={link.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-9 h-9 rounded-full bg-ink hover:bg-brand-600 flex items-center justify-center text-ink-muted hover:text-white transition-all duration-300"
+          className="w-9 h-9 rounded-full bg-ink hover:bg-brand-600 flex items-center justify-center text-white/80 hover:text-white transition-all duration-300"
           aria-label={link.label}
         >
           <link.icon className="w-4 h-4" />

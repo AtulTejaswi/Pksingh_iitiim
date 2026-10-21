@@ -1,5 +1,9 @@
 import { SITE_CONFIG } from '@/lib/seo';
 
+// NOTE: the site-wide Organization schema is rendered inline in
+// app/layout.tsx — don't add a second OrganizationJsonLd here or Google will
+// see duplicate entities.
+
 export function WebSiteJsonLd() {
   const schema = {
     '@context': 'https://schema.org',

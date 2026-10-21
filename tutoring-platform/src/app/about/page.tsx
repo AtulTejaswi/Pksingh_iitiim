@@ -6,8 +6,12 @@ import { Zap } from 'lucide-react';
 import PublicPageShell from '@/components/common/PublicPageShell';
 
 export const metadata: Metadata = {
-  title: 'About',
-  description: 'Meet PK Singh — IIT + IIM alumnus, bestselling author, and mentor for JEE, NEET, SAT and more.',
+  title: 'About PK Singh — IIT + IIM Alumnus, Author & Exam Mentor',
+  description:
+    'Meet PK Singh — IIT + IIM alumnus, bestselling author, and mentor for JEE, NEET, SAT and more. 23+ years of experience, 6+ years of mentorship.',
+  alternates: {
+    canonical: '/about',
+  },
 };
 
 export default function AboutPage() {
@@ -27,6 +31,39 @@ export default function AboutPage() {
                 With 23+ years of industry leadership and 6+ years of mentorship, PK Singh blends academic rigor and
                 real-world strategy into courses that build confidence, speed and dependable rank performance.
               </p>
+            </div>
+
+            {/* Concrete, verifiable credentials — sourced from the Mentor's Journey timeline */}
+            <div className="rounded-[1.75rem] border border-slate-200 bg-white p-6 shadow-sm">
+              <h2 className="text-sm uppercase tracking-[0.28em] text-slate-500 font-semibold mb-4">
+                Credentials at a glance
+              </h2>
+              <ul className="space-y-3 text-slate-700">
+                <li className="flex gap-3">
+                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                  <span><strong className="text-slate-900">IIT-JEE 1993</strong> — All India Rank 1386</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                  <span><strong className="text-slate-900">B.Tech, IIT (BHU) Varanasi</strong> — 1997</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                  <span><strong className="text-slate-900">MBA, IIM Calcutta</strong> — 2008</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                  <span>Industry roles at <strong className="text-slate-900">BHEL, PwC, Abengoa, Black &amp; Veatch</strong></span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                  <span>Taught at <strong className="text-slate-900">NMIMS</strong> and other leading universities</span>
+                </li>
+                <li className="flex gap-3">
+                  <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                  <span><strong className="text-slate-900">Bestselling author</strong> of exam-prep books for UK &amp; USA audiences</span>
+                </li>
+              </ul>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">

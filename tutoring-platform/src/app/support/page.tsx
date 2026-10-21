@@ -4,8 +4,11 @@ import Link from 'next/link';
 import { Mail, BookOpen, LogIn } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Support | PK Singh',
+  title: 'Support — Help with Courses, Login & Enrollment',
   description: 'Get help with courses, enrollment, and your PK Singh learning account.',
+  alternates: {
+    canonical: '/support',
+  },
 };
 
 export default function SupportPage() {

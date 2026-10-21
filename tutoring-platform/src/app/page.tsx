@@ -57,12 +57,15 @@ export default function LandingPage() {
   const { data: stats } = useGetPublicStats();
   const [showBottomCta, setShowBottomCta] = useState(true);
 
-  // Treat 0 / undefined as "not yet verified" → graceful "Coming soon".
-  // Stats below MIN_DISPLAY_THRESHOLD are also hidden: at the current catalog
-  // size a real "1 course" / "4 learners" reads worse than an honest
-  // placeholder and undermines the premium positioning.
-  const MIN_DISPLAY_THRESHOLD = 10;
-  const verified = (raw: number | undefined) => (raw && raw >= MIN_DISPLAY_THRESHOLD ? raw : null);
+  // Stats come live from /api/stats (real Prisma counts). We render the real
+  // number whenever the API responds — no fabricated figures, and no
+  // "Coming soon" masking a value that actually exists. Only if the API has
+  // not responded do we fall back to the env-configured value; if that is 0
+  // we render an honest em-dash instead of a made-up stat.
+  const realOrFallback = (raw: number | undefined, fallback: number) => {
+    if (typeof raw === 'number') return raw;
+    return fallback > 0 ? fallback : null;
+  };
 
   useEffect(() => {
     const handleScroll = () => {
@@ -128,7 +131,7 @@ export default function LandingPage() {
             </div>
 
             <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm text-ink-muted">
-              <span>23+ years of mentorship</span>
+              <span>23+ years of experience</span>
               <span>IIT + IIM curriculum</span>
               <span>Proven exam strategies</span>
             </div>
@@ -241,10 +244,10 @@ export default function LandingPage() {
       <section className="relative py-16 px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl overflow-hidden rounded-card bg-bg-card py-12 shadow-warm-lg border border-border-subtle">
           <div className="grid grid-cols-2 gap-8 px-6 md:grid-cols-4">
-            <StatCounter value={verified(stats?.students ?? SITE_STATS.learnersMentored)} suffix="+" label="Learners mentored" />
-            <StatCounter value={verified(stats?.publishedCourses ?? SITE_STATS.interactiveCourses)} label="Courses in catalog" />
-            <StatCounter value={verified(stats?.publishedLessons ?? SITE_STATS.lessonModules)} label="Lesson modules" />
-            <StatCounter value={verified(stats?.enrollments ?? SITE_STATS.freeResources)} label="Free study guides" />
+            <StatCounter value={realOrFallback(stats?.students, SITE_STATS.learnersMentored)} suffix="+" label="Learners mentored" />
+            <StatCounter value={realOrFallback(stats?.publishedCourses, SITE_STATS.interactiveCourses)} label="Courses in catalog" />
+            <StatCounter value={realOrFallback(stats?.publishedLessons, SITE_STATS.lessonModules)} label="Lesson modules" />
+            <StatCounter value={realOrFallback(stats?.enrollments, SITE_STATS.freeResources)} label="Active enrollments" />
           </div>
         </div>
       </section>
@@ -277,7 +280,7 @@ export default function LandingPage() {
                   As an IIT and IIM alumnus, I&apos;ve walked the path you are on right now. The pressure, the overwhelming syllabus, the fear of falling behind — I know it intimately.
                 </p>
                 <p>
-                  But over my 23 years of professional leadership and teaching, I&apos;ve distilled the noise into a clear, repeatable framework. I don&apos;t just teach you formulas; I teach you how to think, how to break down complex problems, and how to build the unshakable confidence required to conquer JEE, NEET, SAT, and beyond.
+                  But over my 23+ years of professional leadership, I&apos;ve distilled the noise into a clear, repeatable framework. I don&apos;t just teach you formulas; I teach you how to think, how to break down complex problems, and how to build the unshakable confidence required to conquer JEE, NEET, SAT, and beyond.
                 </p>
                 <p className="text-brand-700 font-semibold italic">
                   Welcome to the mentorship that changes the trajectory of your career.

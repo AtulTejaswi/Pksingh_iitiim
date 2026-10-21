@@ -61,7 +61,7 @@ export const PRICING_CONFIG = {
     price: '₹2,999',
     priceSuffix: '/mo',
     currency: 'INR',
-    cta: CTA.PAID_ENROLL,
+    cta: CTA.JOIN_COHORT,
     ctaHref: '/signup',
     badge: 'Most Popular',
     features: [
@@ -78,7 +78,7 @@ export const PRICING_CONFIG = {
     price: '₹9,999',
     priceSuffix: '/mo',
     currency: 'INR',
-    cta: CTA.PAID_ENROLL,
+    cta: CTA.BOOK_1ON1,
     ctaHref: '/support',
     features: [
       'Everything in Live Cohort',
@@ -137,15 +137,18 @@ export const SOCIAL_LINKS = {
     : WHATSAPP_CONFIG.communityLink,
 } as const;
 
-/** Email-to-open-in-Gmail compose links for queries */
+/** Email-to-open-in-Gmail compose links for queries.
+ * support@pksingh.com is the single primary support address used everywhere
+ * (FAQ, support page, footer, social icons). */
 export const GMAIL_CONFIG = {
   /** Opens Gmail's compose view with the recipient prefilled (works on desktop + mobile browsers). */
-  composeUrl: 'https://mail.google.com/mail/?view=cm&fs=1&to=pksirpcmclasses@gmail.com',
+  composeUrl: 'https://mail.google.com/mail/?view=cm&fs=1&to=support@pksingh.com',
   /** Fallback email link for devices where the mailto: scheme works. */
-  mailtoUrl: 'mailto:pksirpcmclasses@gmail.com',
+  mailtoUrl: 'mailto:support@pksingh.com',
 } as const;
 
-/** Contact & support */
+/** Contact & support — support@pksingh.com is the primary support channel,
+ * used consistently across FAQ, support page, footer and social icons. */
 export const CONTACT_CONFIG = {
   email: 'support@pksingh.com',
   /** Doubt resolution SLA for 1:1 students */

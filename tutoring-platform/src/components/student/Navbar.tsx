@@ -9,9 +9,11 @@ import { FaYoutube, FaInstagram, FaEnvelope } from 'react-icons/fa';
 import LocaleToggle from '@/components/common/LocaleToggle';
 import { SOCIAL_LINKS, GMAIL_CONFIG } from '@/data/site-config';
 import { CTA } from '@/lib/cta';
+import { useLocale } from '@/lib/locale-context';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const { t } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -55,19 +57,19 @@ export default function Navbar() {
 
           {/* Desktop Nav Links */}
           <div className="hidden md:flex items-center gap-6">
-            <Link href="/" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">Home</Link>
-            <Link href="/about" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">About</Link>
-            <Link href="/courses" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">Courses</Link>
-            <Link href="/free-videos" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">Free Videos</Link>
-            <Link href="/blog" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">Blog</Link>
-            <Link href="/faq" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">FAQ</Link>
+            <Link href="/" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">{t('nav.home')}</Link>
+            <Link href="/about" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">{t('nav.about')}</Link>
+            <Link href="/courses" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">{t('nav.explore')}</Link>
+            <Link href="/free-videos" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">{t('nav.freeVideos')}</Link>
+            <Link href="/blog" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">{t('nav.blog')}</Link>
+            <Link href="/faq" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">{t('nav.faq')}</Link>
             {user && (userRole === 'STUDENT' || userRole === 'MENTOR' || userRole === 'INSTRUCTOR') && (
               <>
-                <Link href="/my-courses" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">My Courses</Link>
-                <Link href="/doubts" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">Ask a Doubt</Link>
+                <Link href="/my-courses" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">{t('nav.myCourses')}</Link>
+                <Link href="/doubts" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">{t('nav.askDoubt')}</Link>
               </>
             )}
-            <Link href="/#how" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">How It Works</Link>
+            <Link href="/#how" className="text-ink-secondary hover:text-brand-600 transition-colors text-sm font-medium">{t('nav.howItWorks')}</Link>
           </div>
 
           {/* Desktop Right Side Action Buttons */}
@@ -136,12 +138,12 @@ export default function Navbar() {
               </div>
             ) : (
               <div className="flex items-center gap-3">
-                <Link href="/login" className="text-ink-secondary hover:text-brand-600 px-3 py-2 text-sm font-medium transition-colors">Sign In</Link>
+                <Link href="/login" className="text-ink-secondary hover:text-brand-600 px-3 py-2 text-sm font-medium transition-colors">{t('nav.signin')}</Link>
                 <Link
                   href="/signup"
                   className="px-4 py-2 rounded-2xl bg-gradient-to-r from-brand-600 to-brand-500 hover:from-brand-500 hover:to-brand-600 text-white text-sm font-semibold tracking-wide transition-all shadow-md duration-300"
                 >
-                  {CTA.FREE_SIGNUP}
+                  {t('cta.startFree')}
                 </Link>
               </div>
             )}

@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { useEffect } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/lib/auth-context';
+import { LocaleProvider } from '@/lib/locale-context';
+import LocaleFallbackBanner from '@/components/common/LocaleFallbackBanner';
 import { Toaster } from 'sonner';
 
 export default function ClientProviders({ children }: { children: React.ReactNode }) {
@@ -27,10 +29,13 @@ export default function ClientProviders({ children }: { children: React.ReactNod
 
   return (
     <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        {children}
-        <Toaster richColors position="top-right" theme="dark" />
-      </AuthProvider>
+      <LocaleProvider>
+        <AuthProvider>
+          <LocaleFallbackBanner />
+          {children}
+          <Toaster richColors position="top-right" theme="dark" />
+        </AuthProvider>
+      </LocaleProvider>
     </QueryClientProvider>
   );
 }

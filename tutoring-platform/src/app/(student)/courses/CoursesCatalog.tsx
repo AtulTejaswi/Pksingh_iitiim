@@ -1,7 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import React, { useMemo, useState, useSyncExternalStore } from 'react';
 import { useGetCourses } from '@/hooks/useCourses';
 import Link from 'next/link';
 import Image from 'next/image';
@@ -26,6 +25,18 @@ const EXAM_PILLS = [
 ];
 
 const VALID_SUBJECTS = new Set(['PHYSICS', 'CHEMISTRY', 'MATH']);
+
+// External-store view of the query string. useSyncExternalStore renders the
+// server snapshot ('') during SSR/prerender, so the full catalog is in the
+// static HTML (crawlers + no-JS) — no useSearchParams()/Suspense bailout.
+// After hydration React swaps to the client snapshot and applies ?subject=
+// / ?exam= deep links without a setState-in-effect.
+function subscribeSearch(onChange: () => void): () => void {
+  window.addEventListener('popstate', onChange);
+  return () => window.removeEventListener('popstate', onChange);
+}
+const getWindowSearch = (): string => window.location.search;
+const SERVER_SEARCH = '';
 
 function CourseCard({ course }: { course: CatalogCourse }) {
   const [isSyllabusOpen, setIsSyllabusOpen] = useState(false);
@@ -145,21 +156,40 @@ function CourseCard({ course }: { course: CatalogCourse }) {
   );
 }
 
-export default function CoursesCatalog() {
-  const searchParams = useSearchParams();
+interface CoursesCatalogProps {
+  /** Server-fetched courses so the grid renders in the initial HTML (SEO / no-JS). */
+  initialCourses?: CatalogCourse[];
+}
+
+export default function CoursesCatalog({ initialCourses = [] }: CoursesCatalogProps) {
   const [search, setSearch] = useState('');
-  const [subject, setSubject] = useState(() => {
-    const subjectParam = searchParams.get('subject')?.toUpperCase() ?? '';
-    return VALID_SUBJECTS.has(subjectParam) ? subjectParam : '';
-  });
-  const [examTag, setExamTag] = useState(() => searchParams.get('exam') ?? searchParams.get('examTag') ?? '');
+  // null = follow the URL deep link (?subject= / ?exam=); a user selection
+  // overrides it.
+  const [subjectChoice, setSubjectChoice] = useState<string | null>(null);
+  const [examChoice, setExamChoice] = useState<string | null>(null);
+
+  const locationSearch = useSyncExternalStore(subscribeSearch, getWindowSearch, () => SERVER_SEARCH);
+
+  const urlSubject = useMemo(() => {
+    const s = (new URLSearchParams(locationSearch).get('subject') ?? '').toUpperCase();
+    return VALID_SUBJECTS.has(s) ? s : '';
+  }, [locationSearch]);
+  const urlExam = useMemo(() => {
+    const p = new URLSearchParams(locationSearch);
+    return p.get('exam') ?? p.get('examTag') ?? '';
+  }, [locationSearch]);
+
+  const subject = subjectChoice ?? urlSubject;
+  const examTag = examChoice ?? urlExam;
 
   const { data: apiCourses, isLoading } = useGetCourses({
     subject: subject || undefined,
     examTag: examTag || undefined,
   });
 
-  const allCourses = mergeWithApiCourses(apiCourses || [], staticCourses);
+  // Prefer live API data once it arrives; fall back to server-rendered data
+  // (initialCourses) during SSR, then to the static catalog if both are empty.
+  const allCourses = mergeWithApiCourses(apiCourses || initialCourses, staticCourses);
 
   const filteredCourses =
     allCourses?.filter((course) => {
@@ -201,7 +231,7 @@ export default function CoursesCatalog() {
             <Filter className="absolute left-3.5 top-3.5 w-4 h-4 text-slate-400 pointer-events-none" />
             <select
               value={subject}
-              onChange={(e) => setSubject(e.target.value)}
+              onChange={(e) => setSubjectChoice(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 bg-white focus:border-amber-500 focus:ring-1 focus:ring-amber-500 text-slate-900 text-sm outline-none appearance-none cursor-pointer"
             >
               {SUBJECTS.map((sub) => (
@@ -218,7 +248,7 @@ export default function CoursesCatalog() {
           {EXAM_PILLS.map((exam) => (
             <button
               key={exam.value}
-              onClick={() => setExamTag(exam.value)}
+              onClick={() => setExamChoice(exam.value)}
               className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
                 examTag === exam.value
                   ? 'bg-slate-900 text-white shadow-md'
@@ -231,7 +261,11 @@ export default function CoursesCatalog() {
         </div>
       </div>
 
-      {isLoading ? (
+      {/* Only show the loading spinner when there is nothing to display yet.
+          During SSR/react-query startup `isLoading` is true even though we
+          already hold server-rendered + static catalog data — gating on
+          allCourses keeps real cards in the prerendered HTML. */}
+      {isLoading && allCourses.length === 0 ? (
         <div>
           <p className="text-slate-500 text-sm mb-4 flex items-center gap-2">
             <span className="w-4 h-4 border-2 border-slate-300 border-t-amber-500 rounded-full animate-spin" />

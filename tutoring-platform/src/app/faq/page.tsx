@@ -6,8 +6,12 @@ import Navbar from '@/components/student/Navbar';
 import SiteFooter from '@/components/common/SiteFooter';
 
 export const metadata: Metadata = {
-  title: 'FAQ',
-  description: 'Frequently asked questions about PK Singh\'s mentorship — refund policy, live class timings, batch sizes, payment methods, doubt resolution, and more.',
+  title: 'FAQ — Refunds, Live Classes, Batch Sizes & Payments',
+  description:
+    'Frequently asked questions about PK Singh\'s mentorship — refund policy, live class timings, batch sizes, payment methods, doubt resolution, and more.',
+  alternates: {
+    canonical: '/faq',
+  },
   openGraph: {
     title: 'FAQ | PK Singh Mentorship',
     description: 'Everything you need to know before enrolling — refund policy, live class timings, batch sizes, payment methods.',

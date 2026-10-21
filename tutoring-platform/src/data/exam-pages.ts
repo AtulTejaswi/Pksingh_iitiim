@@ -42,7 +42,7 @@ export const examPages: Record<string, ExamPageConfig> = {
     h1: 'JEE Mentorship by PK Singh — 1-on-1 Coaching for JEE Main & Advanced',
     badge: 'JEE Main + Advanced',
     lead: 'From securing an All India Rank of 1386 in IIT-JEE to an MBA from IIM Calcutta and a PhD, PK Singh has walked the exact path you are preparing for. Get a personalized 1-on-1 JEE mentorship built around your current level, your target rank, and the syllabus that actually matters.',
-    heroNote: '23+ years of mentorship · IIT + IIM alumnus · Proven exam strategy',
+    heroNote: '23+ years of experience · IIT + IIM alumnus · Proven exam strategy',
     intro: [
       'Most JEE preparation fails not because students are lazy, but because the syllabus is vast and the noise is louder than the signal. Physics, Chemistry and Mathematics each demand different skills — visualization, mechanism-memorization, and pattern-recognition — and a one-size-fits-all classroom cannot adapt to how your brain learns each one. A dedicated JEE mentor can.',
       'PK Singh\'s JEE mentorship starts with a diagnostic: where you stand in every chapter of JEE Main and Advanced, which topics you can convert into marks within weeks, and which ones need a longer runway. From there you get a weekly plan that balances new concepts, problem practice, and mock-test review — reviewed with you personally, not by a teaching assistant.',

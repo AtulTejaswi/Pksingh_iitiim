@@ -1,22 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Languages } from 'lucide-react';
-import type { Locale } from '@/lib/i18n';
+import { useLocale } from '@/lib/locale-context';
 
 export default function LocaleToggle() {
-  const [locale, setLocale] = useState<Locale>(() => {
-    if (typeof window === 'undefined') return 'en';
-    const saved = window.localStorage.getItem('locale');
-    return saved === 'hi' || saved === 'en' ? saved : 'en';
-  });
+  const { locale, setLocale } = useLocale();
 
   const toggle = () => {
-    const next: Locale = locale === 'en' ? 'hi' : 'en';
-    setLocale(next);
-    localStorage.setItem('locale', next);
-    // TODO: implement i18n routing — for now just toggles the HTML lang attribute
-    document.documentElement.lang = next;
+    setLocale(locale === 'en' ? 'hi' : 'en');
   };
 
   return (

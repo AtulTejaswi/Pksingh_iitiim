@@ -50,35 +50,44 @@ export default function EmailCaptureForm() {
     <form onSubmit={handleSubmit} className="space-y-4">
       <p className="text-sm font-semibold text-ink-secondary">Get your free study guide + weekly exam tips</p>
       <div>
-        <label htmlFor="capture-name" className="sr-only">Your Name</label>
+        <label htmlFor="capture-name" className="block text-sm font-medium text-ink-secondary mb-1.5">
+          Your Name
+        </label>
         <input
           id="capture-name"
           type="text"
           required
-          placeholder="Your Name"
+          placeholder="e.g. Rahul Sharma"
+          autoComplete="name"
           value={name}
           onChange={(e) => setName(e.target.value)}
           className="w-full rounded-xl border border-border-subtle px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 text-ink"
         />
       </div>
       <div>
-        <label htmlFor="capture-email" className="sr-only">Email Address</label>
+        <label htmlFor="capture-email" className="block text-sm font-medium text-ink-secondary mb-1.5">
+          Email Address
+        </label>
         <input
           id="capture-email"
           type="email"
           required
-          placeholder="Email Address"
+          placeholder="you@example.com"
+          autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           className="w-full rounded-xl border border-border-subtle px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 text-ink"
         />
       </div>
       <div>
-        <label htmlFor="capture-whatsapp" className="sr-only">WhatsApp Number</label>
+        <label htmlFor="capture-whatsapp" className="block text-sm font-medium text-ink-secondary mb-1.5">
+          WhatsApp Number <span className="text-ink-muted font-normal">(optional)</span>
+        </label>
         <input
           id="capture-whatsapp"
           type="tel"
-          placeholder="WhatsApp Number (optional)"
+          placeholder="+91 98xxxxxxxx"
+          autoComplete="tel"
           value={whatsapp}
           onChange={(e) => setWhatsapp(e.target.value)}
           className="w-full rounded-xl border border-border-subtle px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 text-ink"

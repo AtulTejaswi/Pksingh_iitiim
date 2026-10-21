@@ -6,43 +6,87 @@ import Image from 'next/image';
 import { Play, Clock, AlertCircle, Loader2, GraduationCap } from 'lucide-react';
 import { FaYoutube } from 'react-icons/fa';
 import { useGetCourses } from '@/hooks/useCourses';
-import { useGetCourseVideos } from '@/hooks/useCourseVideos';
+import { useGetCourseVideos, type GridVideo } from '@/hooks/useCourseVideos';
 
 // The auto-synced free course (kept in sync with the PKSir Classes channel).
 const FREE_SERIES_TITLE = 'JEE is EASY — Free YouTube Series';
 
-export default function FreeVideosGrid() {
+interface FreeVideosGridProps {
+  /** Server-resolved course id so the grid can render without a client round-trip. */
+  initialCourseId?: string;
+  /** Server-fetched videos so the grid is present in the initial HTML. */
+  initialVideos?: GridVideo[];
+}
+
+export default function FreeVideosGrid({
+  initialCourseId = '',
+  initialVideos = [],
+}: FreeVideosGridProps) {
   const { data: courses, isLoading: coursesLoading, error: coursesError } = useGetCourses();
   const course = (courses || []).find((c) => c.title === FREE_SERIES_TITLE);
-  const courseId = course?.id || '';
+  const courseId = course?.id || initialCourseId;
 
-  const { data, isLoading: videosLoading, error: videosError } = useGetCourseVideos(courseId);
+  const {
+    data,
+    isLoading: videosLoading,
+    error: videosError,
+  } = useGetCourseVideos(courseId);
 
-  if (coursesLoading) {
+  // Prefer live client data; fall back to server-rendered videos during SSR.
+  const videos = data?.videos ?? initialVideos;
+
+  // Show the full-page spinner only when we have nothing to render yet.
+  // With server-fetched videos (initialCourseId from the page's SSR fetch) the
+  // grid must render immediately so crawlers and no-JS clients see real
+  // content instead of a spinner.
+  // Always render the page header (including the crawlable "Every lecture from
+  // the free series" copy) even while loading or on error, so SSR HTML contains
+  // real content instead of a spinner-only fallback.
+  const header = (
+    <div className="mb-8">
+      <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-100 text-red-600 text-[11px] font-bold uppercase tracking-wider mb-3">
+        <FaYoutube className="w-3.5 h-3.5" /> Free YouTube series
+      </div>
+      <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
+        JEE is EASY — All {videos.length > 0 ? videos.length : ''} Videos
+      </h1>
+      <p className="text-slate-500 text-sm sm:text-base max-w-2xl">
+        Every lecture from the free series, in order. Click any video to watch — no sign-up, no enrollment needed.
+        New videos are added automatically as they&apos;re uploaded to YouTube.
+      </p>
+    </div>
+  );
+
+  if (coursesLoading && !initialCourseId) {
     return (
-      <div className="w-full py-20 flex flex-col items-center justify-center text-slate-400">
-        <Loader2 className="w-8 h-8 animate-spin mb-3" />
-        <p className="text-sm font-medium">Loading videos…</p>
+      <div className="w-full">
+        {header}
+        <div className="w-full py-20 flex flex-col items-center justify-center text-slate-400">
+          <Loader2 className="w-8 h-8 animate-spin mb-3" />
+          <p className="text-sm font-medium">Loading videos…</p>
+        </div>
       </div>
     );
   }
 
-  if (coursesError || !course) {
+  if (coursesError || (!course && !initialCourseId)) {
     return (
-      <div className="text-center py-20 max-w-lg mx-auto">
-        <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-        <h3 className="text-xl font-bold text-slate-900 mb-2">Videos not available yet</h3>
-        <p className="text-slate-500 text-sm mb-6">
-          The free video series isn&apos;t published yet. Please check back soon — or browse the courses below.
-        </p>
-        <Link href="/courses" className="inline-block px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700">
-          Browse all courses
-        </Link>
+      <div className="w-full">
+        {header}
+        <div className="text-center py-20 max-w-lg mx-auto">
+          <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+          <h3 className="text-xl font-bold text-slate-900 mb-2">Videos not available yet</h3>
+          <p className="text-slate-500 text-sm mb-6">
+            The free video series isn&apos;t published yet. Please check back soon — or browse the courses below.
+          </p>
+          <Link href="/courses" className="inline-block px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold hover:bg-blue-700">
+            Browse all courses
+          </Link>
+        </div>
       </div>
     );
   }
 
-  const videos = data?.videos ?? [];
   const errorMessage =
     videosError && !videosLoading
       ? 'Couldn\'t load the video list. Refresh the page or try again in a minute.'
@@ -50,19 +94,7 @@ export default function FreeVideosGrid() {
 
   return (
     <div className="w-full">
-      {/* Header */}
-      <div className="mb-8">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-50 border border-red-100 text-red-600 text-[11px] font-bold uppercase tracking-wider mb-3">
-          <FaYoutube className="w-3.5 h-3.5" /> Free YouTube series
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
-          JEE is EASY — All {videos.length > 0 ? videos.length : ''} Videos
-        </h1>
-        <p className="text-slate-500 text-sm sm:text-base max-w-2xl">
-          Every lecture from the free series, in order. Click any video to watch — no sign-up, no enrollment needed.
-          New videos are added automatically as they&apos;re uploaded to YouTube.
-        </p>
-      </div>
+      {header}
 
       {videosLoading && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

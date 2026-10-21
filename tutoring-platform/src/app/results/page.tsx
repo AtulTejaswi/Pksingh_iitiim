@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: 'Verified Student Outcomes | PK Singh Mentorship',
   description:
     'Aggregated, verifiable exam outcomes from PK Singh mentorship — JEE, NEET, SAT and more. Every result is published with linked scorecard proof.',
+  alternates: {
+    canonical: '/results',
+  },
 };
 
 const VERIFICATION_STEPS = [

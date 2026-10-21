@@ -40,10 +40,10 @@ export function StatCounter({
   return (
     <div ref={ref} className="text-center">
       {value === null ? (
-        // Placeholders recede — smaller and muted, so real numbers stay the
-        // loudest element on the row and "Coming soon" never competes with them.
-        <p className="font-display text-2xl font-semibold text-ink-muted md:text-3xl">
-          Coming soon
+        // Honest placeholder: no verified number available yet. Render an
+        // em-dash rather than a fabricated stat or a distracting label.
+        <p className="font-display text-4xl font-semibold text-ink-muted md:text-5xl" aria-label="Not available yet">
+          —
         </p>
       ) : (
         <p className="font-display text-4xl font-semibold text-brand-600 md:text-5xl">

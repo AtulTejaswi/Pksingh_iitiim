@@ -123,6 +123,23 @@ export default function RootLayout({
             ],
           }),
         }} />
+        {/* Organization structured data */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            '@context': 'https://schema.org',
+            '@type': 'Organization',
+            name: 'PK Singh Mentorship',
+            url: siteUrl,
+            logo: `${siteUrl}/images/pk_sir_logo.jpg`,
+            description: 'Premium 1:1 and cohort-based mentorship for competitive exam aspirants (JEE, NEET, SAT, CAT, GMAT).',
+            founder: { '@type': 'Person', name: 'PK Singh' },
+            contactPoint: {
+              '@type': 'ContactPoint',
+              contactType: 'customer support',
+              email: 'support@pksingh.com',
+            },
+          }),
+        }} />
         {/* EducationalOrganization structured data */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{
           __html: JSON.stringify({

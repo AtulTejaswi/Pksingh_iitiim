@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAskDoubt, useGetMyDoubts } from '@/hooks/useDoubts';
+import { getErrorMessage } from '@/lib/safe-toast';
 
 const statusColors: Record<string, string> = {
   PENDING: 'bg-yellow-100 text-yellow-800',
@@ -96,7 +97,7 @@ export default function DoubtsPage() {
 
           {askDoubt.isError && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm text-red-700">
-              {(askDoubt.error as any)?.response?.data?.error || 'Failed to submit your question. Please try again.'}
+              {getErrorMessage(askDoubt.error, 'Failed to submit your question. Please try again.')}
             </div>
           )}
 

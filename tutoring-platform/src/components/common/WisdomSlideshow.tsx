@@ -65,8 +65,6 @@ export default function WisdomSlideshow() {
 
   if (wisdomQuotes.length === 0) return null;
 
-  const quote = wisdomQuotes[currentIndex];
-
   return (
     <section
       role="region"
