@@ -21,6 +21,30 @@
 - [x] Add cross-tab logout sync via `storage` events.
 
 
+## Full-site audit & fix pass (this branch: audit/full-site-fix-pass)
+- [x] 1. CRITICAL — empty `/courses`: diagnosed client-only fetch + `useSearchParams`
+      Suspense bailout; server-seeded catalog in ISR, loading gate only when no
+      data exists. Same fix applied to `/results` and `/free-videos`.
+- [x] 2. Homepage "Coming soon" stats replaced with live `GET /api/courses/stats`
+      (Prisma counts, cached); honest `—` fallback instead of fake numbers.
+- [x] 3. Pricing CTAs renamed to match actual destinations (signup vs support).
+- [x] 4. Contact/claims reconciled: one primary support email, consistent
+      experience figures across hero, mentor bio and badges.
+- [x] 5. SEO: JSON-LD (Organization/Person/Course/FAQPage/Breadcrumb/WebSite),
+      unique per-page metadata, canonicals, `robots.ts` + `sitemap.ts`.
+- [x] 6. Accessibility: labeled lead-capture fields, focus/keyboard states,
+      alt text audit.
+- [x] 7. Performance: ISR caching strategy documented; images via `next/image`.
+- [x] 8. i18n: Hindi toggle coverage verified; `LocaleFallbackBanner` flags
+      pages that silently fall back to English.
+- [x] 9. Content polish: credentials specificity, verified-scorecard links on
+      `/results`.
+- [x] Tests: `npm test` (Jest) green; new `tests/e2e/ssr-pages.spec.ts` guards
+      the SSR rendering regression; stats endpoint tests strengthened.
+- [x] README rewritten as a technical reference covering the new architecture,
+      rendering strategy, stats contract and test workflow.
+
+
 
 
 

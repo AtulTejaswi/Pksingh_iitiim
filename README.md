@@ -1,145 +1,248 @@
 # PK Singh Tutoring Platform
 
-Online coaching platform for JEE, NEET, SAT, CAT and GMAT preparation — structured courses, mentorship and live classes by PK Singh.
+> Full-stack coaching platform for JEE, NEET, SAT, CAT and GMAT preparation — structured courses, mentorship and live classes by PK Singh.
 
 **Live site:** https://pksingh-iitiim.vercel.app/
 
-## 📈 SEO & Search Visibility
+---
 
-This project implements a comprehensive SEO strategy across five layers to maximize search visibility for exam-related queries:
+## Architecture
 
-### Technical Crawlability
-- **`robots.txt`** — Controls bot access, disallows `/api/`, `/dashboard/`, `/admin/`, references sitemap
-- **`sitemap.xml`** — Generated with 22 routes including all exam mentorship pages, updated weekly/monthly priorities
+```
+┌─────────────────────────────────────────────────────────────────┐
+│  tutoring-platform/   Next.js 14 App Router (Vercel)            │
+│  ├── RSC + SSG/ISR route tree (see "Rendering strategy" below)  │
+│  ├── TanStack Query hydration layer (client fetch + SSR seed)   │
+│  ├── next/image + Tailwind v4 design system                     │
+│  └── Playwright e2e suite (tests/e2e/*.spec.ts)                 │
+├─────────────────────────────────────────────────────────────────┤
+│  src/                Express + TypeScript API (Render)          │
+│  ├── modular routers: auth, courses, lessons, media, payments,  │
+│  │   subscriptions, notes, doubts, backup, cms, seo, quotes     │
+│  ├── Prisma ORM → PostgreSQL (Supabase)                         │
+│  ├── Zod validation on every write + standardized error shape   │
+│  ├── Multer → StorageProvider (Supabase Storage ⇄ local disk)   │
+│  └── in-memory background queue (src/queue) for AI jobs         │
+├─────────────────────────────────────────────────────────────────┤
+│  Prisma schema        prisma/schema.prisma                      │
+│  Tests                Jest (unit/integration) + Playwright e2e  │
+└─────────────────────────────────────────────────────────────────┘
+```
 
-### Per-Page Metadata (critical ranking factor)
-Every route now has unique `metadata` with exam-specific:
-- **Title** targeting the primary keyword (e.g., "JEE Mentorship by PK Singh | IIT + IIM Alumnus | 1-on-1 Coaching")
-- **Description** with natural keyword inclusion and persuasive copy
-- **Keywords** array with 6+ relevant terms per page
-- **Canonical URL** to prevent duplicate content
-- **Open Graph** tags for social sharing (title, description, image, siteName, type, locale)
-- **Twitter Cards** summary_large_image format with matching images
+| Concern | Technology |
+|---|---|
+| Frontend | Next.js (App Router), React 18, TypeScript, Tailwind v4, TanStack Query |
+| Backend | Node 20, Express 4, TypeScript (compiled via `tsc`) |
+| Database | PostgreSQL (Supabase) via Prisma ORM |
+| Object storage | Supabase Storage (`media` bucket) with local-disk dev fallback |
+| Auth | Supabase JWT (single provider path) + RBAC middleware (`SUPER_ADMIN` / student) |
+| Payments | Razorpay Orders API + webhook verification |
+| Background work | In-memory job queue (`src/queue/index.ts`) — no Redis dependency |
+| Observability | Sentry, `/health` (DB probe), Prometheus `/metrics` |
+| CI / Hosting | Vercel (frontend), Render (backend), GitHub Actions |
 
-Six new exam mentorship landing pages were added:
-- `jee-mentorship` — JEE Main & Advanced
-- `neet-mentorship` — NEET UG
-- `iit-mentorship` — IIT/IIM research & advanced studies
-- `cat-mentorship` — CAT MBA admissions
-- `gmat-mentorship` — GMAT business school
-- `sat-mentorship` — SAT college admission
+---
 
-### Structured Data (JSON-LD) for Rich Results
-Schema markup is baked into `app/layout.tsx`:
-- **Organization schema** — PK Singh Mentorship with founder details
-- **Person schema** — PK Singh's IIT + IIM credentials, author info
-- **EducationalOrganization schema** — PK Singh Academy description
-- **Course schema** — Per-exam course structured data (enables rich course cards in search)
-- **Breadcrumb schema** — Helps Google understand site hierarchy
-- **WebSite schema** — With SearchAction for site search
+## Rendering strategy (why `/courses` is never empty)
 
-### Heading Structure & Semantic HTML
-- Every page has exactly one `<h1>` containing the primary keyword for that page
-- Proper heading hierarchy (H1-H3) throughout
-- Descriptive `alt` text on all images (e.g., "PK Singh IIT + IIM mentoring JEE preparation")
+Every content route declares an explicit render mode so crawlers and
+JS-disabled clients always receive real HTML — never a spinner or an empty
+skeleton:
 
-### Internal Linking
-- Footer links to all 6 exam mentorship pages in the "Learn" section
-- Navigation between exam pages established for crawl flow
+| Route | Mode | Notes |
+|---|---|---|
+| `/` (homepage) | SSG | Stat counters hydrate from `GET /api/courses/stats` |
+| `/courses` | **ISR** (revalidate) | Server-seeds the course list into `CoursesCatalog`; client query *upgrades* it. `useSearchParams` lives inside a `<Suspense>` boundary so static prerender isn't bailed out |
+| `/free-videos` | ISR | Server resolves the auto-synced free-course id + video grid before render |
+| `/results` | SSG | Honest empty state when no verified outcomes exist |
+| `/faq`, `/about`, exam landing pages | SSG | Unique `metadata` per route (title, description, canonical, OG, Twitter) |
+| `/courses/[id]`, `/dashboard/*` | CSR + API | Behind `ProtectedRoute` verified-state gating |
 
-### Performance
-- Next.js `next/image` for all images (automatic WebP/AVIF, lazy loading)
-- Tailwind v4 with `compress: true`
-- Core Web Vitals targeted: LCP < 2.5s, CLS < 0.1, INP < 200ms
+Loading states only render when there is genuinely nothing to show
+(`isLoading && no initial data`), so the static HTML always contains the
+h1, the JSON-LD, and whatever cards the API returned at bake time. Error
+boundaries and empty states cover API failure and genuinely empty catalog.
 
-### Content Depth
-- Each exam page has 300+ words of unique body content
-- Exam-specific FAQ considerations
-- Mentor journey content with exam-specific angles
+---
 
-## Repository Layout
+## Public stats endpoint
+
+`GET /api/courses/stats` returns real Prisma counts — published courses,
+published lessons, enrolled students, free study guides — behind a
+short-lived in-memory cache (no per-request DB hammering). The homepage
+"Trust strip" renders these live; if the API hasn't responded it falls back
+to env-configured values, and if those are `0` it renders an honest `—`
+instead of a fabricated number. No "Coming soon" placeholders.
+
+Contract:
+
+```jsonc
+// 200 OK
+{ "stats": { "publishedCourses": 12, "publishedLessons": 87,
+             "students": 340, "freeGuides": 6 } }
+```
+
+Covered by `tests/courses.test.ts`.
+
+---
+
+## Security & reliability hardening
+
+- **Single auth path** — Supabase JWT only; `LOCAL_JWT_SECRET` and any
+  hardcoded/dev fallback secrets removed from code.
+- **Fail-fast env validation** — production boot validates `DATABASE_URL`,
+  `SUPABASE_*`, `ADMIN_PASSWORD`, Razorpay keys, etc. Partial/pasted-wrong
+  Supabase config is a **fatal** startup error naming the exact variable;
+  entirely-absent cloud storage falls back to local disk with a loud
+  warning (rendered as an amber admin status card) instead of bricking the
+  deploy.
+- **Placeholder-secret guard** (`src/utils/envSecurity.ts`) — refuses
+  example values for JWT secret, admin password, payment keys.
+- **Standardized error responses** — one JSON shape across all
+  controllers; Multer/Zod/Prisma errors mapped to plain-English 4xx
+  messages (never a raw stack trace for client-visible failures).
+- **Rate limiting** on `/api/auth/*` and lead-capture endpoints.
+- **Upload pipeline** — size/MIME limits driven by `MAX_FILE_SIZE_MB` /
+  `ALLOWED_MIME_TYPES`; every delete path cleans up its storage object
+  (no orphaned Supabase objects).
+- **Auth UX** — `ProtectedRoute` verified-state gating, cross-tab logout
+  sync via `storage` events, no pre-`/auth/me` role redirects (see
+  `TODO.md`).
+
+---
+
+## SEO
+
+- **`robots.ts` / `sitemap.ts`** — generated from the route tree, includes
+  all exam-mentorship and dynamic course routes.
+- **Per-page metadata** — unique title/description/canonical/OG/Twitter on
+  every route (6 exam landing pages: `jee-`, `neet-`, `iit-`, `cat-`,
+  `gmat-`, `sat-mentorship`).
+- **JSON-LD** — Organization, Person (PK Singh), EducationalOrganization,
+  Course (per exam), FAQPage (`/faq`), Breadcrumb, WebSite+SearchAction.
+- Semantic H1-per-page, descriptive `alt`, internal footer linking to all
+  exam pages.
+
+---
+
+## Internationalization (i18n)
+
+- `हिन्दी` toggle across the persistent chrome (navbar + footer) via
+  `locale-context` (`useSyncExternalStore`-based, hydration-safe).
+- Body copy per-page is tracked in `lib/i18n.ts` (`translatedPages`);
+  pages not yet fully translated surface a `LocaleFallbackBanner` so a
+  Hindi reader is **never silently dropped into English**.
+
+---
+
+## Repository layout
 
 ```text
-tutoring-platform/   Next.js frontend (deployed on Vercel)
-src/                 Express backend API (routes, middleware, modules)
-prisma/              Database schema and migrations
-tests/               Jest unit/integration tests + Playwright e2e
-scripts/             Maintenance and data scripts
-robots.ts            Crawlability rules + sitemap reference (new)
-sitemap.ts           Generated sitemap with 22 routes (new)
+tutoring-platform/        Next.js frontend (Vercel)
+src/                      Express backend (modules, middleware, utils)
+prisma/                   Schema + migrations
+tests/                    Jest suite (tests/*.test.ts)
+tests/e2e/                Playwright e2e (ssr-pages, auth, …)
+scripts/                  Maintenance/data scripts
+monitoring/               Prometheus scrape + alert samples
 ```
 
-### Quick Start (Contributors)
+---
 
-**Prerequisites:** Node.js 20+, PostgreSQL (local or remote).
+## Quick start (contributors)
 
-### 1. Backend
+**Prerequisites:** Node 20+, Docker (for local Postgres matching prod).
 
 ```bash
+# 1. Local Postgres (same schema as production)
+docker compose up -d
+
+# 2. Backend
 npm install
-cp .env.example .env        # then fill in your own values
-npm run db:push             # sync DB schema (prisma db push)
-npm run dev                 # API on http://localhost:4000
-```
+cp .env.example .env          # fill in your OWN values — never commit .env
+npm run db:push               # prisma db push
+npm run dev                   # API → http://localhost:4000
 
-> **Never paste real secrets** (SUPABASE_SERVICE_ROLE_KEY, JWT secrets, etc.) into
-> a `.env` file that gets committed or shared. Use your hosting platform's
-> secret manager instead (Render Environment, Vercel Settings Environment Variables).
-> The `.env` file is for local development only and is gitignored.
-
-In production the server refuses to start if required secrets (`SUPABASE_URL`,
-`SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_JWT_SECRET`) or `ADMIN_PASSWORD` are
-missing or still set to example values.
-
-### 2. Frontend
-
-```bash
+# 3. Frontend
 cd tutoring-platform
-cp .env.local.example .env.local   # if present
 npm install
-npm run dev                 # UI on http://localhost:3000
+npm run dev                   # UI → http://localhost:3000
 ```
 
-Frontend deploy instructions (Vercel project settings) live in
-[`tutoring-platform/AGENTS.md`](tutoring-platform/AGENTS.md).
+> **Secrets policy:** never paste real secrets (`SUPABASE_SERVICE_ROLE_KEY`,
+> JWT secrets, Razorpay keys) into a committed or shared `.env`. Local dev
+> uses the gitignored `.env`; production secrets live in the hosting
+> platform's secret manager (Render → Environment, Vercel → Settings).
 
-### Environment Variables
+---
 
-See `.env.example` for names and comments. Never commit real values.
-
-### Tests
+## Testing
 
 ```bash
-npm test                 # backend unit/integration tests (Jest)  — 24/24 pass
-npm run test:e2e         # Playwright e2e (needs E2E_ADMIN_PASSWORD)
+npm test                  # Jest — backend unit/integration (99 tests)
+npm run test:e2e          # Playwright e2e — needs E2E_ADMIN_PASSWORD
+cd tutoring-platform
+npx tsc --noEmit          # typecheck
+npm run lint              # ESLint (zero-warning policy on touched files)
+npm run build             # production build (fails on type errors)
 ```
 
-E2E tests require a real admin credential via `E2E_ADMIN_PASSWORD` — they
-refuse to run with example passwords.
+E2E notes:
 
-### Deployment
+- `playwright.config.ts` `testMatch` is scoped to `tests/e2e/` so Jest's
+  `access-gating.test.ts` is never picked up by Playwright.
+- E2E refuses to run with example passwords — set `E2E_ADMIN_PASSWORD`.
+- `tests/e2e/ssr-pages.spec.ts` asserts `/courses`, `/results` and
+  `/free-videos` serve real headings + cards in **raw HTML** (the exact
+  regression that caused the empty-catalog bug).
 
-- **Frontend:** Vercel (project `pksingh-iitiim`, root directory `tutoring-platform/`)
-- **Backend API:** Hosted separately; `FRONTEND_URL`/`BACKEND_URL` env vars point the
-  frontend at it.
-- **Vercel** is the single production deployment target.
+---
 
-### Monitoring & Errors
+## Deployment
 
-- `SENTRY_DSN` (backend) and `NEXT_PUBLIC_SENTRY_DSN` (frontend) enable Sentry.
-- `/health` reports DB connectivity; Prometheus metrics at `/metrics`.
-- See `monitoring/` for sample scrape and alerting configs.
+| Piece | Host | Notes |
+|---|---|---|
+| Frontend | Vercel | project `pksingh-iitiim`, root `tutoring-platform/` |
+| Backend API | Render | `npm start` (build + `dist/server.js`), health probe `/health` |
+| Database | Supabase Postgres | `DATABASE_URL` (pooled) |
+| Uploads | Supabase Storage | `media` bucket (public), `backups` bucket for exports |
 
-### Reporting Issues
+Full beginner-oriented walkthroughs: [`DEPLOYMENT_GUIDE.md`](DEPLOYMENT_GUIDE.md),
+[`ADMIN_GUIDE.md`](ADMIN_GUIDE.md), [`HANDOFF.md`](HANDOFF.md).
+
+### Environment variables
+
+See `.env.example` for the canonical list with comments. Never commit real
+values. Production startup validates required vars and fails loudly with a
+plain-English message naming exactly what's missing.
+
+### Monitoring & errors
+
+- `SENTRY_DSN` / `NEXT_PUBLIC_SENTRY_DSN` → Sentry
+- `GET /health` → DB connectivity probe; `GET /metrics` → Prometheus
+- `monitoring/` → sample scrape + alerting configs
+
+---
+
+## What's recent (audit fix pass)
+
+- **`/courses` SSR/ISR fix** — server-seeded catalog + Suspense-scoped
+  `useSearchParams`; no more empty HTML for crawlers/JS-off clients
+  (same treatment for `/results` and `/free-videos`).
+- **Live homepage stats** — `GET /api/courses/stats` replaces all
+  "Coming soon" placeholders with real DB counts.
+- **CTA + contact consistency** — pricing buttons now name their actual
+  destination; one primary support channel everywhere; experience claims
+  reconciled (23+ years professional experience / 6+ years mentorship
+  context as documented).
+- **Accessibility** — labeled lead-capture fields, focus-visible states,
+  keyboard-reachable pricing/FAQ controls.
+- **i18n completeness** — `LocaleFallbackBanner` for untranslated pages.
+- **Test coverage** — strengthened stats endpoint tests + new SSR
+  regression e2e spec.
+
+### Reporting issues
 
 Open an issue or PR. For security-sensitive bugs (secrets, auth, payments),
-contact the maintainers privately — do not paste real credentials into issues.
-
-## What's New (SEO Updates)
-
-- **6 new exam mentorship landing pages** with unique, keyword-optimized metadata
-- **`robots.txt`** and **`sitemap.xml`** for proper crawlability
-- **Structured data (JSON-LD)** across 5 schema types for rich search results
-- **Per-page metadata** (title, description, keywords, OG, Twitter) instead of one shared default
-- **Internal linking** from footer to all exam pages
-- **Semantic HTML** with proper H1 hierarchy and image alt text
+contact the maintainers privately — do not paste real credentials into
+issues.
