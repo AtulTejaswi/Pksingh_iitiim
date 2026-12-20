@@ -92,11 +92,14 @@ async function startServer() {
   if (!process.env.RAZORPAY_KEY_ID) {
     console.warn('Warning: RAZORPAY_KEY_ID is not set — payment endpoints will be unavailable (payments are off).');
   }
+  // Supabase storage mode is validated by envSecurity guards (fatal in
+  // production when missing/partial). In development, warn loudly so the
+  // owner knows uploads go to ephemeral local disk.
   if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) {
     console.warn(
-      'WARNING: Supabase is not configured — file uploads will be saved to local disk ' +
-      'and WILL BE LOST on every redeploy. Set SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ' +
-      'and SUPABASE_JWT_SECRET in your hosting environment (Render / Vercel) to persist uploads.'
+      '[storage] Supabase is not configured — file uploads will be saved to local disk ' +
+      'and WILL BE LOST on every redeploy/restart. Set SUPABASE_URL, ' +
+      'SUPABASE_SERVICE_ROLE_KEY, and SUPABASE_JWT_SECRET to persist uploads.'
     );
   }
 

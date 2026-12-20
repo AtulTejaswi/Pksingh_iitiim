@@ -64,11 +64,19 @@ export const checkEnvGuards = (env: EnvSnapshot): GuardFailure => {
         '> Project Settings > API), or remove all three. Missing: ' + missing.join(', '),
     };
   }
-  // All three missing: warn but allow boot (local disk + local auth fallback).
-  // This keeps the existing site running while the owner finishes Supabase setup.
+  // All three missing in production: hard-fail. Local-disk storage is wiped
+  // on every Render redeploy, so booting without cloud storage silently risks
+  // losing all uploaded course material. The owner must configure Supabase
+  // (all three keys) before the backend can boot in production.
   if (isProd && !hasSupabaseUrl && !hasServiceKey && !hasSupabaseJwt) {
-    // Not fatal — server boots with local-disk storage and local auth.
-    // Logged as a warning in server.ts.
+    return {
+      fatal: true,
+      message:
+        'Fatal: Supabase is not configured in production. Set SUPABASE_URL, ' +
+        'SUPABASE_SERVICE_ROLE_KEY, and SUPABASE_JWT_SECRET (from Supabase > ' +
+        'Project Settings > API), create a public "media" bucket, and redeploy. ' +
+        'Without cloud storage, uploaded files are lost on every redeploy.',
+    };
   }
 
   // ─── Database ───────────────────────────────────────────────────────────

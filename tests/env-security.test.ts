@@ -38,11 +38,13 @@ describe('envSecurity startup guards', () => {
   });
 
   // ─── Supabase (required in production) ────────────────────────────────────
-  it('does not fail boot when cloud storage is entirely unset (warns instead)', () => {
+  it('fails boot in production when cloud storage is entirely unset', () => {
     const guard = checkEnvGuards(
       prodEnv({ SUPABASE_URL: undefined, SUPABASE_SERVICE_ROLE_KEY: undefined, SUPABASE_JWT_SECRET: undefined })
     );
-    expect(guard.fatal).toBe(false);
+    expect(guard.fatal).toBe(true);
+    expect(guard.fatal && guard.message).toContain('Supabase');
+    expect(guard.fatal && guard.message).toContain('not configured');
   });
 
   it('fails boot in production with only SUPABASE_URL (missing service role key)', () => {
