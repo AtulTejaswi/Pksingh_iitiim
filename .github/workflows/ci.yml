@@ -6,12 +6,13 @@ on:
   pull_request:
     branches: [main, master]
 
+env:
+  NODE_OPTIONS: --max_old_space_size=4096
+
 jobs:
-  build-and-test:
+  # ─── Backend ───────────────────────────────────────────────────────────────
+  backend:
     runs-on: ubuntu-latest
-    env:
-      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pksingh_test?schema=public
-      NODE_OPTIONS: --max_old_space_size=4096
     services:
       postgres:
         image: postgres:16-alpine
@@ -37,11 +38,39 @@ jobs:
       - name: Install backend dependencies
         run: npm ci
 
-      - name: Push database schema
-        run: npx prisma db push
+      - name: Push database schema (migrations)
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pksingh_test?schema=public
+        run: npx prisma migrate deploy
 
       - name: Build backend
         run: npm run build
 
       - name: Run unit tests
         run: npx jest --runInBand --silent
+
+  # ─── Frontend ──────────────────────────────────────────────────────────────
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tutoring-platform
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Typecheck frontend
+        run: npx tsc --noEmit
+
+      - name: Lint frontend
+        run: npm run lint
+
+      - name: Build frontend
+        run: npm run build

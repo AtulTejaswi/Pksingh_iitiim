@@ -151,5 +151,5 @@ jobs:
         run: |
           echo "E2E_API_BASE=$E2E_API_BASE"
           npx playwright install --with-deps
-          npm run test:e2e || true
-          node tests/scripts/upload_test.mjs || true
+          npm run test:e2e
+          node tests/scripts/upload_test.mjs
