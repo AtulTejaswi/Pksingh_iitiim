@@ -106,6 +106,7 @@ import aiRoutes from './modules/ai/ai.routes';
 import seoRoutes from './modules/seo/seo.routes';
 import notificationsRoutes from './modules/notifications/notifications.routes';
 import { isCloudStorageConfigured } from './utils/storage';
+import { isPaymentsConfigured } from './utils/razorpay';
 
 app.get('/api/health', (_req, res) => {
   res.json({
@@ -113,6 +114,7 @@ app.get('/api/health', (_req, res) => {
     timestamp: new Date().toISOString(),
     dbConnected: Boolean(app.locals.dbConnected),
     storage: isCloudStorageConfigured() ? 'supabase' : 'local',
+    payments: isPaymentsConfigured() ? 'configured' : 'off',
   });
 });
 
