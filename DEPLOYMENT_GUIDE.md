@@ -214,6 +214,30 @@ permanent file storage is working and your website is fully set up. ✅
 
 ---
 
+## Optional: manage database schema (Prisma migrations)
+
+The database schema is managed with **Prisma migrations** (in `prisma/migrations/`).
+Every schema change creates a new migration file that is applied automatically
+on deploy via `prisma migrate deploy`.
+
+### To make a schema change (developer only)
+
+1. Edit `prisma/schema.prisma` (add a field, model, etc.).
+2. Run `npx prisma migrate dev --name <descriptive_name>` against a local
+   PostgreSQL (started with `docker compose up -d`). This creates a new
+   migration in `prisma/migrations/` and applies it to your local DB.
+3. Commit the new migration folder and the updated `schema.prisma`.
+4. On the next deploy, Render runs `prisma migrate deploy` to apply it to
+   production. Data is preserved — migrations never drop data unless you
+   explicitly remove a column/table.
+
+### Never use `prisma db push` in production
+
+`prisma db push --accept-data-loss` can silently drop columns and destroy
+data. It is no longer used in CI or Render builds. Use migrations instead.
+
+---
+
 ## Optional: turn on online payments (Razorpay)
 
 Your site can charge for courses (set the **price** field in the admin

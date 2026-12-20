@@ -39,8 +39,8 @@ user's login token — which is why you kept getting logged out.
 # 1. Start a local PostgreSQL via Docker
 docker compose up -d
 
-# 2. Create the schema in your local DB
-npx prisma db push
+# 2. Create the schema in your local DB (development)
+npx prisma migrate dev
 
 # 3. Run the backend
 npm run dev
@@ -56,7 +56,7 @@ When you push to the `main` branch on the connected GitHub repo, Render will:
 
 1. Read the new `render.yaml` and auto-provision a free PostgreSQL database
    (`pksingh-db`).
-2. Run `npx prisma db push` to create the tables in the new database.
+2. Run `npx prisma migrate deploy` to apply migrations to the new database.
 3. Connect the web service (`pksingh-backend`) to that database.
 4. Run `npm start` to start the API.
 

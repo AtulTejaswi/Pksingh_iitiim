@@ -21,7 +21,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Sync database schema (prisma db push)
+      - name: Sync database schema (prisma migrate deploy)
         id: db-push
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -29,9 +29,9 @@ jobs:
           if [ -z "$DATABASE_URL" ]; then
             echo "⚠️ DATABASE_URL secret not configured — skipping schema sync."
             echo "Add DATABASE_URL as a repository secret to auto-sync the schema on deploy."
-            echo "Until then, run 'npx prisma db push' in the Render service shell once."
+            echo "Until then, run 'npx prisma migrate deploy' in the Render service shell once."
           else
-            npx prisma db push --skip-generate
+            npx prisma migrate deploy
           fi
 
       - name: Check Render secrets
@@ -64,12 +64,12 @@ jobs:
         if: steps.render-check.outputs.skip == 'false'
         run: |
           svc_id=${{ secrets.RENDER_SERVICE_ID }}
-          # prisma db push refuses to run when schema changes would alter data
-          # (e.g. new unique constraints) — without this, every deploy fails at
-          # build time. Keep the live service in sync with render.yaml.
+          # prisma migrate deploy refuses to run when schema changes would alter data
+          # without a corresponding migration — every deploy now goes through
+          # prisma/migrations instead of destructive db push.
           curl -sf -X PATCH -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}" \
             -H "Content-Type: application/json" \
-            -d '{"serviceDetails":{"buildCommand":"npm install --include=dev && npm run build && npx prisma db push --accept-data-loss"}}' \
+            -d '{"serviceDetails":{"buildCommand":"npm install --include=dev && npm run build && npx prisma migrate deploy"}}' \
             "https://api.render.com/v1/services/${svc_id}" || \
             echo "Warning: could not update build command (will try deploying anyway)"
 

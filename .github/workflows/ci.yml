@@ -43,6 +43,24 @@ jobs:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pksingh_test?schema=public
         run: npx prisma migrate deploy
 
+      - name: Check schema/migration drift
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/pksingh_test?schema=public
+        run: |
+          # After deploying migrations, the live DB must match the Prisma schema.
+          # Any non-empty diff means the schema was edited without a migration.
+          diff=$(npx prisma migrate diff \
+            --from-url "$DATABASE_URL" \
+            --to-schema-datamodel prisma/schema.prisma \
+            --script)
+          if [ -n "$diff" ]; then
+            echo "❌ Schema drift detected: the Prisma schema is out of sync with migrations."
+            echo "Run 'npx prisma migrate dev --name <name>' to create a migration."
+            echo "$diff"
+            exit 1
+          fi
+          echo "✅ Schema and migrations are in sync."
+
       - name: Build backend
         run: npm run build
 
